@@ -21,7 +21,7 @@
 # На Apple Silicon соберётся/запустится через эмуляцию.
 
 # ---------- builder: бинари + venv ----------
-FROM python:3.11-slim AS builder
+FROM python:3.14-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl ca-certificates bash binutils \
@@ -63,7 +63,7 @@ RUN uv sync --frozen --no-dev --no-editable \
     && find /opt/venv -type d -name tests -path '*/matplotlib/*' -prune -exec rm -rf {} +
 
 # ---------- финальный образ ----------
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 LABEL org.opencontainers.image.source="https://github.com/dato-dev/ksreport" \
       org.opencontainers.image.title="ksreport" \
