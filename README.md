@@ -598,16 +598,22 @@ Python-зависимости (uv), базовый образ Dockerfile и GitH
 
 ### Релиз
 
-Образ публикуется автоматически ([release.yml](.github/workflows/release.yml))
-в [Docker Hub](https://hub.docker.com/r/dato1/ksreport/tags) и
-[GHCR](https://github.com/dato-dev/ksreport/pkgs/container/ksreport) по git-тегу:
+Релизы автоматизированы через **release-please**
+([release-please.yml](.github/workflows/release-please.yml)) по
+[conventional commits](https://www.conventionalcommits.org/ru/):
 
-```bash
-# 1) подними version в pyproject.toml (например 1.0.2) и закоммить
-# 2) тег = той же версии с префиксом v:
-git tag v1.0.2 && git push origin v1.0.2
-# → появятся dato1/ksreport:{1.0.2,1.0,latest} и ghcr.io/dato-dev/ksreport:{…}
-```
+1. Коммить в `main` с префиксами: `fix:` → patch (1.0.2), `feat:` → minor (1.1.0),
+   `feat!:`/`BREAKING CHANGE` → major. `chore:`/`docs:` релиз не создают.
+2. release-please сам ведёт **релизный PR** (bump версии в `pyproject.toml` +
+   `CHANGELOG.md`). Мерж этого PR = релиз: создаются git-тег `vX.Y.Z` и GitHub
+   Release, затем образ публикуется в
+   [Docker Hub](https://hub.docker.com/r/dato1/ksreport/tags) и
+   [GHCR](https://github.com/dato-dev/ksreport/pkgs/container/ksreport)
+   ([release.yml](.github/workflows/release.yml), вызывается как reusable —
+   тег из `GITHUB_TOKEN` не триггерит `push: tags`).
+
+Ручной путь тоже работает: `git tag v1.0.2 && git push origin v1.0.2`.
+Для публикации нужны секреты `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`.
 
 ## Структура проекта
 
