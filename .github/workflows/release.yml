@@ -1,0 +1,71 @@
+name: Release
+
+# Публикация Docker-образа в Docker Hub (dato1/ksreport) и GHCR
+# (ghcr.io/dato-dev/ksreport) по git-тегу v* (например v1.0.2).
+#
+# Требуются секреты репозитория:
+#   DOCKERHUB_USERNAME — логин Docker Hub (dato1)
+#   DOCKERHUB_TOKEN    — access token Docker Hub (hub.docker.com → Account Settings → Security)
+# GHCR работает из коробки через GITHUB_TOKEN (permissions: packages: write).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Логин в Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Логин в GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Теги и OCI-метки
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            docker.io/dato1/ksreport
+            ghcr.io/dato-dev/ksreport
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+          labels: |
+            org.opencontainers.image.title=ksreport
+            org.opencontainers.image.description=Kubernetes security reports (kubescape + grype/trivy + BDU FSTEC) in PDF/XLSX/HTML
+            org.opencontainers.image.licenses=MIT
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Сборка и публикация
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Итог
+        run: echo "Опубликовано:" && echo "${{ steps.meta.outputs.tags }}"

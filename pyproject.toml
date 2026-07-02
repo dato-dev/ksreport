@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ksreport"
+version = "1.0.1"
+description = "Развёрнутые отчёты (PDF + XLSX) по результатам сканирования kubescape"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ksreport" }]
+keywords = ["kubescape", "kubernetes", "security", "report", "pdf", "xlsx", "cve"]
+dependencies = [
+    "openpyxl>=3.1",
+    "matplotlib>=3.7",
+    "reportlab>=4.0",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dato-dev/ksreport"
+
+[project.scripts]
+ksreport = "ksreport.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["ksreport"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:matplotlib.*",
+                  "ignore::DeprecationWarning:pyparsing.*"]

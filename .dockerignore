@@ -1,0 +1,28 @@
+# Виртуальное окружение и кэши
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Выходные артефакты и данные сканов (не нужны в образе)
+out/
+out-*/
+vuln-reports/
+*.json
+
+# Тесты и CI — в образ не нужны
+tests/
+.github/
+
+# Документация и мета (в образ не нужны, кроме README для pip)
+ROADMAP.md
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+
+# IDE / прочее
+.claude/
+.DS_Store

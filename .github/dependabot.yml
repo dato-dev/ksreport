@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # Python-зависимости (uv.lock + pyproject.toml)
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      python-deps:
+        patterns: ["*"]
+
+  # Базовый образ в Dockerfile (python:3.11-slim и т.п.)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Экшены в workflows (actions/checkout, setup-uv, build-push-action…)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      gha:
+        patterns: ["*"]
